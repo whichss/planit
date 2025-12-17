@@ -119,6 +119,14 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             holder.layoutTaskMeta.setVisibility(View.GONE);
         }
 
+        // Recorded time (actualTime is in seconds)
+        if (task.getActualTime() > 0) {
+            holder.tvRecordedTime.setVisibility(View.VISIBLE);
+            holder.tvRecordedTime.setText(formatRecordedTime(task.getActualTime()));
+        } else {
+            holder.tvRecordedTime.setVisibility(View.GONE);
+        }
+
         // Click listeners
         holder.viewCheckBackground.setOnClickListener(v -> {
             if (listener != null) {
@@ -162,6 +170,21 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         }
     }
 
+    private String formatRecordedTime(long seconds) {
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+
+        if (hours > 0 && minutes > 0) {
+            return hours + "h " + minutes + "m";
+        } else if (hours > 0) {
+            return hours + "h";
+        } else if (minutes > 0) {
+            return minutes + "m";
+        } else {
+            return seconds + "s";
+        }
+    }
+
     private int dpToPx(int dp) {
         float density = context.getResources().getDisplayMetrics().density;
         return Math.round(dp * density);
@@ -171,6 +194,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         TextView tvTaskTitle;
         TextView tvTaskTime;
         TextView tvTaskCategory;
+        TextView tvRecordedTime;
         View viewCheckBackground;
         ImageView ivCheck;
         LinearLayout layoutTaskMeta;
@@ -183,6 +207,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             tvTaskTitle = itemView.findViewById(R.id.tvTaskTitle);
             tvTaskTime = itemView.findViewById(R.id.tvTaskTime);
             tvTaskCategory = itemView.findViewById(R.id.tvTaskCategory);
+            tvRecordedTime = itemView.findViewById(R.id.tvRecordedTime);
             viewCheckBackground = itemView.findViewById(R.id.viewCheckBackground);
             ivCheck = itemView.findViewById(R.id.ivCheck);
             layoutTaskMeta = itemView.findViewById(R.id.layoutTaskMeta);

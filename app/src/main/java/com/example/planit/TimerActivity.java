@@ -77,6 +77,17 @@ public class TimerActivity extends AppCompatActivity {
         taskDao = AppDatabase.getInstance(this).taskDao();
         executorService = Executors.newSingleThreadExecutor();
         timerHandler = new Handler(Looper.getMainLooper());
+
+        // 이전 기록 시간 불러오기
+        if (taskId > 0) {
+            executorService.execute(() -> {
+                Task task = taskDao.getTaskById(taskId);
+                if (task != null && task.getActualTime() > 0) {
+                    elapsedSeconds = task.getActualTime();
+                    runOnUiThread(() -> updateTimerDisplay());
+                }
+            });
+        }
     }
 
     private void startTimer() {
@@ -157,7 +168,7 @@ public class TimerActivity extends AppCompatActivity {
             executorService.execute(() -> {
                 Task task = taskDao.getTaskById(taskId);
                 if (task != null) {
-                    task.setActualTime(task.getActualTime() + elapsedSeconds);
+                    task.setActualTime(elapsedSeconds);
                     if (markComplete) {
                         task.setCompleted(true);
                     }

@@ -774,8 +774,29 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateTaskList(List<Task> tasks) {
+        // 스크롤 위치 저장
+        int scrollPosition = 0;
+        int scrollOffset = 0;
+        if (rvTasks.getLayoutManager() instanceof LinearLayoutManager) {
+            LinearLayoutManager lm = (LinearLayoutManager) rvTasks.getLayoutManager();
+            scrollPosition = lm.findFirstVisibleItemPosition();
+            View firstView = lm.findViewByPosition(scrollPosition);
+            if (firstView != null) {
+                scrollOffset = firstView.getTop();
+            }
+        }
+
         taskAdapter.setTasks(tasks);
         timelineAdapter.setTasks(tasks);
+
+        // 스크롤 위치 복원
+        if (scrollPosition > 0 && rvTasks.getLayoutManager() instanceof LinearLayoutManager) {
+            final int pos = scrollPosition;
+            final int offset = scrollOffset;
+            rvTasks.post(() -> {
+                ((LinearLayoutManager) rvTasks.getLayoutManager()).scrollToPositionWithOffset(pos, offset);
+            });
+        }
 
         if (tasks.isEmpty()) {
             rvTasks.setVisibility(View.GONE);
