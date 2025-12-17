@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Colors -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Toss Style Colors -->
+    <color name="primary">#3182F6</color>
+    <color name="primary_dark">#1B64DA</color>
+    <color name="primary_light">#E8F3FF</color>
+
+    <!-- Background Colors -->
+    <color name="background">#FFFFFF</color>
+    <color name="background_secondary">#F4F4F4</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="card_background">#FFFFFF</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#191F28</color>
+    <color name="text_secondary">#8B95A1</color>
+    <color name="text_tertiary">#B0B8C1</color>
+    <color name="text_disabled">#D1D6DB</color>
+
+    <!-- Status Colors -->
+    <color name="success">#00C851</color>
+    <color name="success_light">#E8F9EE</color>
+    <color name="error">#FF5252</color>
+    <color name="error_light">#FFEBEE</color>
+    <color name="warning">#FFB300</color>
+    <color name="warning_light">#FFF8E1</color>
+
+    <!-- Task Category Colors -->
+    <color name="category_blue">#3182F6</color>
+    <color name="category_green">#00C851</color>
+    <color name="category_purple">#9C27B0</color>
+    <color name="category_orange">#FF9800</color>
+    <color name="category_pink">#E91E63</color>
+    <color name="category_cyan">#00BCD4</color>
+    <color name="category_gray">#607D8B</color>
+
+    <!-- Calendar Colors -->
+    <color name="calendar_today">#191F28</color>
+    <color name="calendar_selected">#3182F6</color>
+    <color name="calendar_weekend">#FF5252</color>
+    <color name="calendar_dot">#00C851</color>
+    <color name="calendar_completed_bg">#E8F9EE</color>
+
+    <!-- Divider -->
+    <color name="divider">#E5E8EB</color>
+
+    <!-- Ripple -->
+    <color name="ripple">#1A3182F6</color>
+
+    <!-- AI Badge -->
+    <color name="ai_badge_background">#E8F3FF</color>
+    <color name="ai_badge_text">#3182F6</color>
+</resources>
