@@ -103,6 +103,9 @@ public class HomeFragment extends Fragment {
     private String selectedColor = "#00C851";
     private String selectedTime = null;
 
+    // AI API 중복 호출 방지 플래그
+    private boolean isAiCallInProgress = false;
+
     // 일기 이미지 관련
     private ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher;
     private ImageView currentDiaryImagePreview;
@@ -1749,6 +1752,9 @@ public class HomeFragment extends Fragment {
             btnComplete.setEnabled(false);
             btnComplete.setText("처리 중...");
 
+            // 중복 호출 방지 플래그 설정
+            isAiCallInProgress = true;
+
             callGeminiApi(input, new MagicInputCallback() {
                 @Override
                 public void onSuccess(List<SmartTask> tasks) {
@@ -1858,6 +1864,7 @@ public class HomeFragment extends Fragment {
                 @Override
                 public void onError(String error) {
                     if (getActivity() == null) return;
+                    isAiCallInProgress = false;
                     getActivity().runOnUiThread(() -> {
                         layoutLoading.setVisibility(View.GONE);
                         btnComplete.setEnabled(true);
@@ -1870,6 +1877,9 @@ public class HomeFragment extends Fragment {
             });
         });
 
+        // 다이얼로그 닫힐 때 플래그 해제
+        dialog.setOnDismissListener(d -> isAiCallInProgress = false);
+
         dialog.show();
     }
 
@@ -1879,6 +1889,12 @@ public class HomeFragment extends Fragment {
      */
     public void showMagicInputDialog() {
         if (getContext() == null) return;
+
+        // 중복 호출 방지
+        if (isAiCallInProgress) {
+            Toast.makeText(getContext(), "AI 요청 처리 중입니다", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         // API 키 확인
         if (!Constants.isApiKeySet()) {
@@ -1922,11 +1938,15 @@ public class HomeFragment extends Fragment {
             tvError.setVisibility(View.GONE);
             btnConvert.setEnabled(false);
 
+            // 중복 호출 방지 플래그 설정
+            isAiCallInProgress = true;
+
             // Call Gemini API
             callGeminiApi(input, new MagicInputCallback() {
                 @Override
                 public void onSuccess(List<SmartTask> tasks) {
                     if (getActivity() == null) return;
+                    isAiCallInProgress = false;
                     getActivity().runOnUiThread(() -> {
                         layoutLoading.setVisibility(View.GONE);
                         btnConvert.setEnabled(true);
@@ -1946,6 +1966,7 @@ public class HomeFragment extends Fragment {
                 @Override
                 public void onError(String error) {
                     if (getActivity() == null) return;
+                    isAiCallInProgress = false;
                     getActivity().runOnUiThread(() -> {
                         layoutLoading.setVisibility(View.GONE);
                         btnConvert.setEnabled(true);
@@ -2006,6 +2027,9 @@ public class HomeFragment extends Fragment {
                 }
             }).start();
         });
+
+        // 다이얼로그 닫힐 때 플래그 해제
+        dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         dialog.show();
     }
@@ -2235,10 +2259,18 @@ public class HomeFragment extends Fragment {
     public void showAiPriorityDialog() {
         if (getContext() == null) return;
 
+        // 중복 호출 방지
+        if (isAiCallInProgress) {
+            Toast.makeText(getContext(), "AI 요청 처리 중입니다", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         if (!Constants.isApiKeySet()) {
             Toast.makeText(getContext(), "API 키를 먼저 설정하세요 (MY > AI API 설정)", Toast.LENGTH_LONG).show();
             return;
         }
+
+        isAiCallInProgress = true;
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_ai_priority, null);
@@ -2254,6 +2286,9 @@ public class HomeFragment extends Fragment {
 
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
+
+        // 다이얼로그 닫힐 때 플래그 해제
+        dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
 
@@ -2391,10 +2426,18 @@ public class HomeFragment extends Fragment {
     public void showAiSummaryDialog() {
         if (getContext() == null) return;
 
+        // 중복 호출 방지
+        if (isAiCallInProgress) {
+            Toast.makeText(getContext(), "AI 요청 처리 중입니다", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         if (!Constants.isApiKeySet()) {
             Toast.makeText(getContext(), "API 키를 먼저 설정하세요 (MY > AI API 설정)", Toast.LENGTH_LONG).show();
             return;
         }
+
+        isAiCallInProgress = true;
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_ai_summary, null);
@@ -2422,6 +2465,9 @@ public class HomeFragment extends Fragment {
 
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
+
+        // 다이얼로그 닫힐 때 플래그 해제
+        dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
 

@@ -39,7 +39,7 @@ AI 기반 스마트 할 일 관리 Android 앱
 | 데이터베이스 | Room |
 | 네트워크 | Retrofit |
 | UI | Material Design 3 |
-| AI | Google Gemini API |
+| AI | Google Gemini 2.5 Flash |
 
 ## 프로젝트 구조
 
