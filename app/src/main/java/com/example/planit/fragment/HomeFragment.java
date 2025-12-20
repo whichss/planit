@@ -3,6 +3,7 @@ package com.example.planit.fragment;
 import android.animation.ValueAnimator;
 import android.app.TimePickerDialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +17,9 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -98,6 +102,38 @@ public class HomeFragment extends Fragment {
 
     private String selectedColor = "#00C851";
     private String selectedTime = null;
+
+    // 일기 이미지 관련
+    private ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher;
+    private ImageView currentDiaryImagePreview;
+    private Uri selectedImageUri;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // 이미지 선택 런처 초기화
+        pickMediaLauncher = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(),
+            uri -> {
+                if (uri != null) {
+                    selectedImageUri = uri;
+                    // 영구 권한 부여 시도
+                    try {
+                        requireContext().getContentResolver().takePersistableUriPermission(
+                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        );
+                    } catch (SecurityException e) {
+                        // 일부 기기에서 지원하지 않을 수 있음
+                    }
+                    if (currentDiaryImagePreview != null) {
+                        currentDiaryImagePreview.setImageURI(uri);
+                        currentDiaryImagePreview.setVisibility(View.VISIBLE);
+                    }
+                }
+            }
+        );
+    }
 
     @Nullable
     @Override
@@ -2074,6 +2110,19 @@ public class HomeFragment extends Fragment {
         TextView btnSave = dialogView.findViewById(R.id.btnSave);
         TextView tvDate = dialogView.findViewById(R.id.tvDate);
         EditText etContent = dialogView.findViewById(R.id.etContent);
+        ImageButton btnAddImage = dialogView.findViewById(R.id.btnAddImage);
+        ImageView ivPreview = dialogView.findViewById(R.id.ivPreview);
+
+        // 이미지 관련 초기화
+        currentDiaryImagePreview = ivPreview;
+        selectedImageUri = null;
+
+        // 이미지 추가 버튼 클릭
+        btnAddImage.setOnClickListener(v -> {
+            pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+        });
 
         // Mood buttons
         TextView moodGreat = dialogView.findViewById(R.id.moodGreat);
@@ -2127,6 +2176,16 @@ public class HomeFragment extends Fragment {
                                 }
                             }
                         }
+                        // 기존 이미지 표시
+                        if (existingDiary.getImagePath() != null && !existingDiary.getImagePath().isEmpty()) {
+                            try {
+                                selectedImageUri = Uri.parse(existingDiary.getImagePath());
+                                ivPreview.setImageURI(selectedImageUri);
+                                ivPreview.setVisibility(View.VISIBLE);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }
                     }
                 });
             }
@@ -2144,6 +2203,9 @@ public class HomeFragment extends Fragment {
                 return;
             }
 
+            // 이미지 URI를 로컬 변수에 복사 (람다에서 사용)
+            final String imagePath = selectedImageUri != null ? selectedImageUri.toString() : null;
+
             Executors.newSingleThreadExecutor().execute(() -> {
                 Diary diary = diaryDao.getDiaryByDate(selectedDate);
                 if (diary == null) {
@@ -2152,6 +2214,7 @@ public class HomeFragment extends Fragment {
                 }
                 diary.setContent(content);
                 diary.setMood(selectedMood[0]);
+                diary.setImagePath(imagePath);
                 diaryDao.insert(diary);
 
                 if (getActivity() != null) {
