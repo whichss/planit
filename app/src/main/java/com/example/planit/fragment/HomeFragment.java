@@ -1175,15 +1175,12 @@ public class HomeFragment extends Fragment {
                     .setTitle("카테고리 선택")
                     .setItems(itemArray, (dialog, which) -> {
                         if (which == 0) {
-                            // 없음
                             selectedCategoryName[0] = null;
                             tvCategory.setText("없음");
                         } else if (which == items.size() - 1) {
-                            // 새 카테고리 추가
                             showAddCategoryDialog(tvCategory, selectedCategoryName,
                                 colorGreen, colorBlue, colorPurple, colorOrange, colorPink, colorCyan);
                         } else {
-                            // 기존 카테고리 선택
                             Category selected = categories.get(which - 1);
                             selectedCategoryName[0] = selected.getName();
                             tvCategory.setText(selected.getName());
@@ -1658,7 +1655,6 @@ public class HomeFragment extends Fragment {
                 return;
             }
 
-            // Check API key
             if (!Constants.isApiKeySet()) {
                 tvResult.setText("API 키를 먼저 설정하세요 (MY > AI API 설정)");
                 tvResult.setTextColor(getResources().getColor(R.color.error, null));
@@ -1666,7 +1662,6 @@ public class HomeFragment extends Fragment {
                 return;
             }
 
-            // Show loading
             layoutLoading.setVisibility(View.VISIBLE);
             btnComplete.setEnabled(false);
             btnComplete.setText("처리 중...");
@@ -1691,7 +1686,6 @@ public class HomeFragment extends Fragment {
                         return;
                     }
 
-                    // 백그라운드에서 DB 작업 수행
                     new Thread(() -> {
                         int todoCount = 0;
                         int eventCount = 0;
@@ -1706,7 +1700,6 @@ public class HomeFragment extends Fragment {
                                     Set<String> days = parseRepeatDays(smartTask.getRepeatDays());
                                     if (!days.isEmpty()) {
                                         String startDate = smartTask.getDate() != null ? smartTask.getDate() : selectedDate;
-                                        // 카테고리 색상 조회
                                         String categoryColor = getCategoryColor(smartTask.getCategory());
                                         int created = createRoutineTasksWithCategory(
                                             smartTask.getTitle(),
@@ -1721,7 +1714,6 @@ public class HomeFragment extends Fragment {
                                         routineCount += created;
                                     }
                                 } else {
-                                    // 할일 또는 일정 처리
                                     Task task = new Task();
                                     task.setTitle(smartTask.getTitle());
                                     task.setDescription(smartTask.getDescription());
@@ -1729,10 +1721,8 @@ public class HomeFragment extends Fragment {
                                     task.setEndDate(smartTask.getEndDate());
                                     task.setTime(smartTask.getTime());
 
-                                    // AI가 추천한 카테고리 적용
                                     applyCategoryToTask(task, smartTask.getCategory());
 
-                                    // 시간이 있으면 알림 예약
                                     if (smartTask.getTime() != null) {
                                         taskRepository.insertWithCallback(task, taskId -> {
                                             task.setId(taskId);
@@ -1754,7 +1744,6 @@ public class HomeFragment extends Fragment {
                                 }
                             }
 
-                            // UI 업데이트는 메인 스레드에서
                             final int finalTodoCount = todoCount;
                             final int finalEventCount = eventCount;
                             final int finalRoutineCount = routineCount;
@@ -1796,7 +1785,6 @@ public class HomeFragment extends Fragment {
             });
         });
 
-        // 다이얼로그 닫힐 때 플래그 해제
         dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         dialog.show();
@@ -1815,7 +1803,6 @@ public class HomeFragment extends Fragment {
             return;
         }
 
-        // API 키 확인
         if (!Constants.isApiKeySet()) {
             Toast.makeText(getContext(),
                 "AI 기능을 사용하려면 먼저 API 키를 설정하세요\n(MY > AI API 설정)",
@@ -1851,7 +1838,6 @@ public class HomeFragment extends Fragment {
                 return;
             }
 
-            // Show loading
             layoutLoading.setVisibility(View.VISIBLE);
             layoutResult.setVisibility(View.GONE);
             tvError.setVisibility(View.GONE);
@@ -1860,7 +1846,6 @@ public class HomeFragment extends Fragment {
             // 중복 호출 방지 플래그 설정
             isAiCallInProgress = true;
 
-            // Call Gemini API
             callGeminiApi(input, new MagicInputCallback() {
                 @Override
                 public void onSuccess(List<SmartTask> tasks) {
@@ -1905,7 +1890,6 @@ public class HomeFragment extends Fragment {
 
             int taskCount = selectedTasks.size();
 
-            // 백그라운드에서 DB 작업 수행
             new Thread(() -> {
                 for (SmartTask smartTask : selectedTasks) {
                     Task task = new Task();
@@ -1915,10 +1899,8 @@ public class HomeFragment extends Fragment {
                     task.setEndDate(smartTask.getEndDate());
                     task.setTime(smartTask.getTime());
 
-                    // AI가 추천한 카테고리 적용
                     applyCategoryToTask(task, smartTask.getCategory());
 
-                    // 시간이 있으면 알림 예약
                     if (smartTask.getTime() != null) {
                         taskRepository.insertWithCallback(task, taskId -> {
                             task.setId(taskId);
@@ -1933,7 +1915,6 @@ public class HomeFragment extends Fragment {
                     }
                 }
 
-                // UI 업데이트는 메인 스레드에서
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
                         Toast.makeText(getContext(),
@@ -1947,14 +1928,12 @@ public class HomeFragment extends Fragment {
             }).start();
         });
 
-        // 다이얼로그 닫힐 때 플래그 해제
         dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         dialog.show();
     }
 
     private void callGeminiApi(String userInput, MagicInputCallback callback) {
-        // 기존 카테고리 목록 가져오기
         new Thread(() -> {
             List<Category> categories = categoryDao.getAllCategoriesSync();
             StringBuilder categoryNames = new StringBuilder();
@@ -1964,7 +1943,6 @@ public class HomeFragment extends Fragment {
             }
             String existingCategories = categoryNames.toString();
 
-            // 카테고리 포함 프롬프트 생성
             String prompt = AiPrompts.getMagicInputPromptWithCategories(userInput, existingCategories);
 
             GeminiRequest.Part part = new GeminiRequest.Part(prompt);
@@ -2056,18 +2034,15 @@ public class HomeFragment extends Fragment {
         ImageButton btnAddImage = dialogView.findViewById(R.id.btnAddImage);
         ImageView ivPreview = dialogView.findViewById(R.id.ivPreview);
 
-        // 이미지 관련 초기화
         currentDiaryImagePreview = ivPreview;
         selectedImageUri = null;
 
-        // 이미지 추가 버튼 클릭
         btnAddImage.setOnClickListener(v -> {
             pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build());
         });
 
-        // Mood buttons
         TextView moodGreat = dialogView.findViewById(R.id.moodGreat);
         TextView moodGood = dialogView.findViewById(R.id.moodGood);
         TextView moodNeutral = dialogView.findViewById(R.id.moodNeutral);
@@ -2100,14 +2075,12 @@ public class HomeFragment extends Fragment {
             });
         }
 
-        // 기존 일기 불러오기
         Executors.newSingleThreadExecutor().execute(() -> {
             Diary existingDiary = diaryDao.getDiaryByDate(selectedDate);
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
                     if (existingDiary != null) {
                         etContent.setText(existingDiary.getContent());
-                        // 기분 선택 표시
                         if (existingDiary.getMood() != null) {
                             selectedMood[0] = existingDiary.getMood();
                             for (int i = 0; i < moodCodes.length; i++) {
@@ -2117,7 +2090,6 @@ public class HomeFragment extends Fragment {
                                 }
                             }
                         }
-                        // 기존 이미지 표시
                         if (existingDiary.getImagePath() != null && !existingDiary.getImagePath().isEmpty()) {
                             try {
                                 selectedImageUri = Uri.parse(existingDiary.getImagePath());
@@ -2204,12 +2176,10 @@ public class HomeFragment extends Fragment {
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
 
-        // 다이얼로그 닫힐 때 플래그 해제
         dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
 
-        // 오늘 할일 가져와서 분석
         taskRepository.getTasksByDateSync(selectedDate, tasks -> {
             if (tasks == null || tasks.isEmpty()) {
                 if (getActivity() != null) {
@@ -2222,7 +2192,6 @@ public class HomeFragment extends Fragment {
                 return;
             }
 
-            // 완료되지 않은 할일만 필터
             List<Task> pendingTasks = new ArrayList<>();
             for (Task task : tasks) {
                 if (!task.isCompleted()) {
@@ -2241,7 +2210,6 @@ public class HomeFragment extends Fragment {
                 return;
             }
 
-            // JSON으로 변환
             StringBuilder tasksJson = new StringBuilder("[");
             for (int i = 0; i < pendingTasks.size(); i++) {
                 Task task = pendingTasks.get(i);
@@ -2254,7 +2222,6 @@ public class HomeFragment extends Fragment {
             }
             tasksJson.append("]");
 
-            // AI 호출
             String prompt = AiPrompts.getPriorityPrompt(tasksJson.toString());
             callGeminiApiForPriority(prompt, new PriorityCallback() {
                 @Override
@@ -2382,12 +2349,10 @@ public class HomeFragment extends Fragment {
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
 
-        // 다이얼로그 닫힐 때 플래그 해제
         dialog.setOnDismissListener(d -> isAiCallInProgress = false);
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
 
-        // 오늘 할일 가져와서 분석
         taskRepository.getTasksByDateSync(selectedDate, tasks -> {
             if (tasks == null || tasks.isEmpty()) {
                 if (getActivity() != null) {
@@ -2555,7 +2520,6 @@ public class HomeFragment extends Fragment {
         final int[] selectedRating = {0};
         ImageView[] stars = {star1, star2, star3, star4, star5};
 
-        // 별점 클릭 리스너
         for (int i = 0; i < stars.length; i++) {
             final int rating = i + 1;
             stars[i].setOnClickListener(v -> {
@@ -2601,7 +2565,6 @@ public class HomeFragment extends Fragment {
             return;
         }
 
-        // 기존 카테고리 목록에서 찾기
         List<Category> categories = categoryDao.getAllCategoriesSync();
         for (Category category : categories) {
             if (category.getName().equals(categoryName)) {
@@ -2611,7 +2574,6 @@ public class HomeFragment extends Fragment {
             }
         }
 
-        // 새 카테고리 생성 (카테고리별 기본 색상)
         String newColor = getDefaultColorForCategory(categoryName);
         Category newCategory = new Category(categoryName, newColor);
         categoryDao.insert(newCategory);
@@ -2667,7 +2629,6 @@ public class HomeFragment extends Fragment {
         TextView tvTime = dialogView.findViewById(R.id.tvTime);
         TextView tvCategory = dialogView.findViewById(R.id.tvCategory);
 
-        // 카테고리 미리 설정
         tvCategory.setText(categoryName);
         selectedColor = categoryColor;
         selectedTime = null;
@@ -2720,10 +2681,8 @@ public class HomeFragment extends Fragment {
         EditText etCategoryName = dialogView.findViewById(R.id.etCategoryName);
         etCategoryName.setText(oldCategoryName);
 
-        // 선택된 색상 저장
         final String[] selectedColor = {oldColor != null ? oldColor : "#3182F6"};
 
-        // 색상 버튼들
         View colorBlue = dialogView.findViewById(R.id.colorBlue);
         View colorPurple = dialogView.findViewById(R.id.colorPurple);
         View colorOrange = dialogView.findViewById(R.id.colorOrange);
@@ -2732,7 +2691,6 @@ public class HomeFragment extends Fragment {
         View colorPink = dialogView.findViewById(R.id.colorPink);
 
         View.OnClickListener colorClickListener = v -> {
-            // 모든 색상 선택 해제
             colorBlue.setScaleX(1f); colorBlue.setScaleY(1f);
             colorPurple.setScaleX(1f); colorPurple.setScaleY(1f);
             colorOrange.setScaleX(1f); colorOrange.setScaleY(1f);
@@ -2740,7 +2698,6 @@ public class HomeFragment extends Fragment {
             colorRed.setScaleX(1f); colorRed.setScaleY(1f);
             colorPink.setScaleX(1f); colorPink.setScaleY(1f);
 
-            // 선택된 색상 강조
             v.setScaleX(1.3f);
             v.setScaleY(1.3f);
 
@@ -2785,7 +2742,6 @@ public class HomeFragment extends Fragment {
      */
     private void updateCategoryName(String oldName, String newName, String color) {
         Executors.newSingleThreadExecutor().execute(() -> {
-            // 카테고리 테이블 업데이트
             List<Category> categories = categoryDao.getAllCategoriesSync();
             for (Category category : categories) {
                 if (category.getName().equals(oldName)) {
@@ -2795,9 +2751,6 @@ public class HomeFragment extends Fragment {
                     break;
                 }
             }
-
-            // 모든 관련 할일의 카테고리 이름 업데이트
-            // (TaskDao에 별도 쿼리 필요하면 추가)
 
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {

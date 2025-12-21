@@ -32,7 +32,6 @@ public class BootReceiver extends BroadcastReceiver {
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
                 String today = sdf.format(new Date());
 
-                // 오늘 이후의 시간이 설정된 할일들 가져오기
                 List<Task> tasks = db.taskDao().getTasksWithTimeFromDate(today);
 
                 NotificationHelper helper = new NotificationHelper(context);

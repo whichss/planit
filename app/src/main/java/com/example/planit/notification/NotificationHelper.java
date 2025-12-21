@@ -121,7 +121,6 @@ public class NotificationHelper {
      * 즉시 알림 표시
      */
     public void showNotification(long taskId, String title, String time) {
-        // 권한 체크
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
