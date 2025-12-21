@@ -69,7 +69,6 @@ public class MyFragment extends Fragment {
         categoryDao = db.categoryDao();
         executor = Executors.newSingleThreadExecutor();
 
-        // Setup category RecyclerView
         categoryAdapter = new CategoryManageAdapter();
         categoryAdapter.setOnCategoryActionListener(new CategoryManageAdapter.OnCategoryActionListener() {
             @Override
@@ -85,7 +84,6 @@ public class MyFragment extends Fragment {
         rvCategories.setLayoutManager(new LinearLayoutManager(getContext()));
         rvCategories.setAdapter(categoryAdapter);
 
-        // Load categories
         loadCategories();
     }
 
@@ -117,7 +115,6 @@ public class MyFragment extends Fragment {
                 }
             }
 
-            // Calculate streak (consecutive days with all tasks completed)
             int streak = calculateStreak();
 
             final int finalTotal = totalTasks;
@@ -145,7 +142,6 @@ public class MyFragment extends Fragment {
         Calendar cal = Calendar.getInstance();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
 
-        // Start from yesterday (today might not be complete yet)
         cal.add(Calendar.DAY_OF_MONTH, -1);
 
         while (true) {
@@ -171,7 +167,6 @@ public class MyFragment extends Fragment {
                 break;
             }
 
-            // Limit to prevent infinite loop
             if (streak > 365) break;
         }
 
@@ -200,9 +195,6 @@ public class MyFragment extends Fragment {
         });
     }
 
-    /**
-     * 데이터 초기화 확인 다이얼로그
-     */
     private void showResetDataConfirmDialog() {
         if (getContext() == null) return;
 
@@ -216,9 +208,6 @@ public class MyFragment extends Fragment {
             .show();
     }
 
-    /**
-     * 최종 확인 다이얼로그
-     */
     private void showFinalConfirmDialog() {
         if (getContext() == null) return;
 
@@ -232,20 +221,12 @@ public class MyFragment extends Fragment {
             .show();
     }
 
-    /**
-     * 모든 데이터 초기화
-     */
     private void resetAllData() {
         executor.execute(() -> {
             AppDatabase db = AppDatabase.getInstance(requireContext());
 
-            // 모든 할일 삭제
             db.taskDao().deleteAllTasks();
-
-            // 모든 일기 삭제
             db.diaryDao().deleteAllDiaries();
-
-            // 모든 카테고리 삭제
             db.categoryDao().deleteAllCategories();
 
             if (getActivity() != null) {
@@ -257,17 +238,12 @@ public class MyFragment extends Fragment {
         });
     }
 
-    /**
-     * API 키 설정 다이얼로그
-     */
     private void showApiKeyDialog() {
         if (getContext() == null) return;
 
-        // Load current API key
         Constants.loadApiKey(getContext());
         String currentKey = Constants.GEMINI_API_KEY;
 
-        // Create input field
         EditText etApiKey = new EditText(getContext());
         etApiKey.setHint("API 키를 입력하세요");
         etApiKey.setText(currentKey);
@@ -290,7 +266,6 @@ public class MyFragment extends Fragment {
             })
             .setNegativeButton("취소", null)
             .setNeutralButton("키 발급받기", (dialog, which) -> {
-                // Open browser to get API key
                 try {
                     android.content.Intent intent = new android.content.Intent(
                         android.content.Intent.ACTION_VIEW,
@@ -437,7 +412,6 @@ public class MyFragment extends Fragment {
         colorPink.setOnClickListener(colorClickListener);
         colorCyan.setOnClickListener(colorClickListener);
 
-        // Default selection
         colorGreen.setScaleX(1.3f);
         colorGreen.setScaleY(1.3f);
     }
