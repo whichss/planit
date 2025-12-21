@@ -45,7 +45,6 @@ public class TimerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Keep screen on
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         setContentView(R.layout.activity_timer);
@@ -78,7 +77,6 @@ public class TimerActivity extends AppCompatActivity {
         executorService = Executors.newSingleThreadExecutor();
         timerHandler = new Handler(Looper.getMainLooper());
 
-        // 이전 기록 시간 불러오기
         if (taskId > 0) {
             executorService.execute(() -> {
                 Task task = taskDao.getTaskById(taskId);

@@ -69,10 +69,8 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
     public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
         Task task = tasks.get(position);
 
-        // Title
         holder.tvTaskTitle.setText(task.getTitle());
 
-        // Completed state
         if (task.isCompleted()) {
             holder.tvTaskTitle.setPaintFlags(holder.tvTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             holder.tvTaskTitle.setTextColor(ContextCompat.getColor(context, R.color.text_disabled));
@@ -85,7 +83,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             holder.ivCheck.setVisibility(View.GONE);
         }
 
-        // Category color for checkbox
         if (task.getCategoryColor() != null && !task.isCompleted()) {
             try {
                 GradientDrawable drawable = (GradientDrawable) holder.viewCheckBackground.getBackground();
@@ -93,7 +90,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             } catch (Exception ignored) {}
         }
 
-        // Time and category
         boolean hasTime = task.getTime() != null && !task.getTime().isEmpty();
         boolean hasCategory = task.getCategory() != null && !task.getCategory().isEmpty();
 
@@ -119,7 +115,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             holder.layoutTaskMeta.setVisibility(View.GONE);
         }
 
-        // Recorded time (actualTime is in seconds)
         if (task.getActualTime() > 0) {
             holder.tvRecordedTime.setVisibility(View.VISIBLE);
             holder.tvRecordedTime.setText(formatRecordedTime(task.getActualTime()));
@@ -127,7 +122,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             holder.tvRecordedTime.setVisibility(View.GONE);
         }
 
-        // Click listeners
         holder.viewCheckBackground.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onTaskChecked(task, !task.isCompleted());

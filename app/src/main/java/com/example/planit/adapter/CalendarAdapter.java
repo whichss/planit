@@ -79,7 +79,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
     public void updateDateTaskCount(String date, int completed, int total) {
         completedTaskCounts.put(date, completed);
         totalTaskCounts.put(date, total);
-        // Find position and notify
         for (int i = 0; i < days.size(); i++) {
             if (days.get(i).getDate() != null && days.get(i).getDate().equals(date)) {
                 notifyItemChanged(i);
@@ -100,7 +99,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
     public void onBindViewHolder(@NonNull DayViewHolder holder, int position) {
         CalendarDay day = days.get(position);
 
-        // 확장 모드일 때 아이템 높이 설정
         ViewGroup.LayoutParams params = holder.itemView.getLayoutParams();
         if (expandedItemHeight > 0) {
             params.height = expandedItemHeight;
@@ -110,7 +108,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
         holder.itemView.setLayoutParams(params);
 
         if (day.getDay() == 0) {
-            // Empty cell
             holder.tvDay.setText("");
             holder.viewBackground.setVisibility(View.INVISIBLE);
             holder.layoutDots.removeAllViews();
@@ -126,7 +123,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
         boolean isSelected = date != null && date.equals(selectedDate);
         boolean isToday = date != null && date.equals(todayDate);
 
-        // Set background and text color
         if (isSelected) {
             holder.viewBackground.setVisibility(View.VISIBLE);
             holder.viewBackground.setBackgroundResource(R.drawable.bg_calendar_day);
@@ -137,7 +133,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
             holder.tvDay.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
         } else {
             holder.viewBackground.setVisibility(View.INVISIBLE);
-            // Weekend colors
             int dayOfWeek = position % 7;
             if (dayOfWeek == 0) { // Sunday
                 holder.tvDay.setTextColor(ContextCompat.getColor(context, R.color.calendar_weekend));
@@ -148,13 +143,11 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
             }
         }
 
-        // Add dots for completed tasks
         holder.layoutDots.removeAllViews();
         if (date != null) {
             int completedCount = completedTaskCounts.getOrDefault(date, 0);
             int totalCount = totalTaskCounts.getOrDefault(date, 0);
 
-            // Show dots (max 3)
             int dotsToShow = Math.min(completedCount, 3);
             for (int i = 0; i < dotsToShow; i++) {
                 View dot = new View(context);
@@ -172,7 +165,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
                 holder.layoutDots.addView(dot);
             }
 
-            // If all tasks completed and there were tasks, show special indicator
             if (totalCount > 0 && completedCount == totalCount) {
                 holder.viewBackground.setVisibility(View.VISIBLE);
                 if (!isSelected) {
@@ -181,7 +173,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
             }
         }
 
-        // Add multi-day event bars
         holder.layoutEventBars.removeAllViews();
         if (date != null && multiDayEvents != null) {
             int eventCount = 0;
@@ -194,7 +185,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
             }
         }
 
-        // Click listener
         holder.itemView.setOnClickListener(v -> {
             if (listener != null && date != null) {
                 listener.onDateClick(date);
@@ -202,9 +192,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
         });
     }
 
-    /**
-     * 다중일 이벤트 바 생성
-     */
     private View createEventBar(MultiDayEvent event, String date, int position) {
         View eventBar = new View(context);
 
@@ -213,7 +200,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width, height);
         params.setMargins(0, dpToPx(1), 0, 0);
 
-        // 시작일, 중간일, 종료일에 따라 모양 다르게
         int dayOfWeek = position % 7;
         boolean isStart = event.isStartDate(date);
         boolean isEnd = event.isEndDate(date);
@@ -223,7 +209,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
 
-        // 색상 설정
         try {
             int color = Color.parseColor(event.getColor());
             drawable.setColor(color);
@@ -231,23 +216,18 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.DayVie
             drawable.setColor(Color.parseColor("#FF9500")); // 기본 주황색
         }
 
-        // 모서리 둥글기 설정
         float radius = dpToPx(2);
         float[] radii;
 
         if (isStart && isEnd) {
-            // 하루짜리 이벤트
             radii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         } else if (isStart || isWeekStart) {
-            // 시작일 또는 주 시작
             radii = new float[]{radius, radius, 0, 0, 0, 0, radius, radius};
             params.setMargins(dpToPx(2), dpToPx(1), 0, 0);
         } else if (isEnd || isWeekEnd) {
-            // 종료일 또는 주 끝
             radii = new float[]{0, 0, radius, radius, radius, radius, 0, 0};
             params.setMargins(0, dpToPx(1), dpToPx(2), 0);
         } else {
-            // 중간일
             radii = new float[]{0, 0, 0, 0, 0, 0, 0, 0};
         }
 

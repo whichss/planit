@@ -37,7 +37,6 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
     }
 
     public void setTasks(List<Task> tasks) {
-        // 시간순으로 정렬
         this.tasks = new ArrayList<>(tasks);
         Collections.sort(this.tasks, (t1, t2) -> {
             String time1 = t1.getTime() != null ? t1.getTime() : "23:59";
@@ -93,7 +92,6 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
         }
 
         public void bind(Task task, int position, int totalCount) {
-            // 시간 표시
             if (task.getTime() != null && !task.getTime().isEmpty()) {
                 tvTime.setText(formatTime(task.getTime()));
                 tvTime.setVisibility(View.VISIBLE);
@@ -102,11 +100,9 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
                 tvTime.setVisibility(View.VISIBLE);
             }
 
-            // 타임라인 연결선
             viewLineTop.setVisibility(position == 0 ? View.INVISIBLE : View.VISIBLE);
             viewLineBottom.setVisibility(position == totalCount - 1 ? View.INVISIBLE : View.VISIBLE);
 
-            // 완료 상태에 따른 dot 색상
             GradientDrawable dotDrawable = (GradientDrawable) viewDot.getBackground();
             if (task.isCompleted()) {
                 dotDrawable.setColor(ContextCompat.getColor(itemView.getContext(), R.color.success));
@@ -116,7 +112,6 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
                 dotDrawable.setColor(ContextCompat.getColor(itemView.getContext(), R.color.primary));
             }
 
-            // 카테고리 색상
             GradientDrawable colorDrawable = (GradientDrawable) viewColor.getBackground();
             if (task.getCategoryColor() != null && !task.getCategoryColor().isEmpty()) {
                 try {
@@ -128,7 +123,6 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
                 colorDrawable.setColor(ContextCompat.getColor(itemView.getContext(), R.color.primary));
             }
 
-            // 제목
             tvTitle.setText(task.getTitle());
             if (task.isCompleted()) {
                 tvTitle.setAlpha(0.5f);
@@ -136,7 +130,6 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
                 tvTitle.setAlpha(1.0f);
             }
 
-            // 기간 일정 날짜 범위 표시
             if (task.getEndDate() != null && !task.getEndDate().isEmpty()) {
                 tvDuration.setText(formatDateRange(task.getDate(), task.getEndDate()));
                 tvDuration.setVisibility(View.VISIBLE);
@@ -144,7 +137,6 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
                 tvDuration.setVisibility(View.GONE);
             }
 
-            // 완료 상태에 따른 체크박스 표시
             if (task.isCompleted()) {
                 viewCheckBorder.setBackgroundResource(R.drawable.bg_checkbox_checked);
                 ivCheck.setVisibility(View.VISIBLE);
@@ -153,14 +145,12 @@ public class TimelineAdapter extends RecyclerView.Adapter<TimelineAdapter.Timeli
                 ivCheck.setVisibility(View.GONE);
             }
 
-            // 체크박스 클릭 리스너
             layoutCheck.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onTaskChecked(task, !task.isCompleted());
                 }
             });
 
-            // 클릭 리스너
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onTaskClick(task);

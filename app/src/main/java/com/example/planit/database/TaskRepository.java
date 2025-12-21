@@ -106,7 +106,6 @@ public class TaskRepository {
         return taskDao.getAllCategories();
     }
 
-    // 통계용 메서드
     public void getStatsBetweenDates(String startDate, String endDate, OnStatsLoadedListener listener) {
         executorService.execute(() -> {
             int completed = taskDao.getCompletedCountBetweenDates(startDate, endDate);
@@ -126,7 +125,6 @@ public class TaskRepository {
         });
     }
 
-    // 알림용: ID와 함께 insert
     public void insertWithCallback(Task task, OnTaskInsertedListener listener) {
         executorService.execute(() -> {
             long id = taskDao.insert(task);
@@ -137,7 +135,6 @@ public class TaskRepository {
         });
     }
 
-    // Callback interfaces
     public interface OnTaskInsertedListener {
         void onTaskInserted(long taskId);
     }

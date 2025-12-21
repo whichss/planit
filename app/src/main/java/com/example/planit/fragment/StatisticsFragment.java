@@ -30,25 +30,14 @@ import java.util.concurrent.Executors;
 
 public class StatisticsFragment extends Fragment {
 
-    // 스트릭
     private CardView cardStreak;
     private TextView tvStreakCount, tvStreakMessage;
-
-    // 오늘의 현황
     private TextView tvTodayTodo, tvTodayRoutine, tvTodayEvent;
-
-    // 이번 주 요약
     private TextView tvWeekTodoCount, tvWeekTodoRate, tvWeekRoutineCount, tvWeekRoutineRate, tvWeekEventCount;
     private ProgressBar progressWeekTodo, progressWeekRoutine;
-
-    // 이번 달 달성률
     private TextView tvCompletionRate, tvTotalCompleted, tvTotalPending;
     private ProgressBar progressCompletion;
-
-    // 주간 차트
     private LinearLayout layoutWeeklyChart;
-
-    // 집중 시간
     private TextView tvTotalFocusTime;
 
     private TaskDao taskDao;
@@ -69,17 +58,12 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void initViews(View view) {
-        // 스트릭
         cardStreak = view.findViewById(R.id.cardStreak);
         tvStreakCount = view.findViewById(R.id.tvStreakCount);
         tvStreakMessage = view.findViewById(R.id.tvStreakMessage);
-
-        // 오늘의 현황
         tvTodayTodo = view.findViewById(R.id.tvTodayTodo);
         tvTodayRoutine = view.findViewById(R.id.tvTodayRoutine);
         tvTodayEvent = view.findViewById(R.id.tvTodayEvent);
-
-        // 이번 주 요약
         tvWeekTodoCount = view.findViewById(R.id.tvWeekTodoCount);
         tvWeekTodoRate = view.findViewById(R.id.tvWeekTodoRate);
         tvWeekRoutineCount = view.findViewById(R.id.tvWeekRoutineCount);
@@ -87,17 +71,11 @@ public class StatisticsFragment extends Fragment {
         tvWeekEventCount = view.findViewById(R.id.tvWeekEventCount);
         progressWeekTodo = view.findViewById(R.id.progressWeekTodo);
         progressWeekRoutine = view.findViewById(R.id.progressWeekRoutine);
-
-        // 이번 달 달성률
         tvCompletionRate = view.findViewById(R.id.tvCompletionRate);
         tvTotalCompleted = view.findViewById(R.id.tvTotalCompleted);
         tvTotalPending = view.findViewById(R.id.tvTotalPending);
         progressCompletion = view.findViewById(R.id.progressCompletion);
-
-        // 주간 차트
         layoutWeeklyChart = view.findViewById(R.id.layoutWeeklyChart);
-
-        // 집중 시간
         tvTotalFocusTime = view.findViewById(R.id.tvTotalFocusTime);
     }
 
@@ -114,17 +92,14 @@ public class StatisticsFragment extends Fragment {
             String today = dateFormat.format(cal.getTime());
             String currentMonth = monthFormat.format(cal.getTime());
 
-            // ========== 오늘의 현황 ==========
             List<Task> todayTasks = taskDao.getTasksByDateSync(today);
             int todayTodoTotal = 0, todayTodoCompleted = 0;
             int todayEventCount = 0;
 
             for (Task task : todayTasks) {
                 if (task.getEndDate() != null && !task.getEndDate().isEmpty()) {
-                    // 기간 일정
                     todayEventCount++;
                 } else {
-                    // 할일 (루틴 포함)
                     todayTodoTotal++;
                     if (task.isCompleted()) {
                         todayTodoCompleted++;
@@ -132,7 +107,6 @@ public class StatisticsFragment extends Fragment {
                 }
             }
 
-            // 진행 중인 기간 일정 (오늘이 기간 내에 있는 일정)
             List<Task> allTasks = taskDao.getAllTasksSync();
             int ongoingEvents = 0;
             for (Task task : allTasks) {
@@ -147,10 +121,8 @@ public class StatisticsFragment extends Fragment {
             final int finalTodayTodoCompleted = todayTodoCompleted;
             final int finalOngoingEvents = ongoingEvents;
 
-            // ========== 스트릭 계산 ==========
             int streak = calculateStreak(dateFormat);
 
-            // ========== 이번 주 요약 ==========
             cal.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
             int weekTodoTotal = 0, weekTodoCompleted = 0;
             int weekEventCompleted = 0;
@@ -163,10 +135,8 @@ public class StatisticsFragment extends Fragment {
 
                 for (Task task : dayTasks) {
                     if (task.getEndDate() != null && !task.getEndDate().isEmpty()) {
-                        // 기간 일정
                         if (task.isCompleted()) weekEventCompleted++;
                     } else {
-                        // 할일
                         weekTodoTotal++;
                         if (task.isCompleted()) {
                             weekTodoCompleted++;
@@ -183,7 +153,6 @@ public class StatisticsFragment extends Fragment {
             final int finalWeekTodoCompleted = weekTodoCompleted;
             final int finalWeekEventCompleted = weekEventCompleted;
 
-            // ========== 이번 달 통계 ==========
             int monthCompleted = 0;
             int monthPending = 0;
             long totalFocusSeconds = 0;
@@ -224,25 +193,19 @@ public class StatisticsFragment extends Fragment {
         int streak = 0;
         Calendar cal = Calendar.getInstance();
 
-        // 오늘부터 과거로 체크
         while (true) {
             String date = dateFormat.format(cal.getTime());
             List<Task> dayTasks = taskDao.getTasksByDateSync(date);
 
             if (dayTasks.isEmpty()) {
-                // 할일이 없는 날은 스트릭 유지
                 cal.add(Calendar.DAY_OF_MONTH, -1);
-
-                // 최대 30일까지만 체크
                 if (streak > 30) break;
                 continue;
             }
 
-            // 모든 할일이 완료되었는지 체크
             boolean allCompleted = true;
             int todoCount = 0;
             for (Task task : dayTasks) {
-                // 기간 일정은 제외하고 할일만 체크
                 if (task.getEndDate() == null || task.getEndDate().isEmpty()) {
                     todoCount++;
                     if (!task.isCompleted()) {
@@ -253,7 +216,6 @@ public class StatisticsFragment extends Fragment {
             }
 
             if (todoCount == 0) {
-                // 할일이 없는 날은 스트릭 유지
                 cal.add(Calendar.DAY_OF_MONTH, -1);
                 continue;
             }
@@ -265,7 +227,6 @@ public class StatisticsFragment extends Fragment {
                 break;
             }
 
-            // 최대 365일까지만 체크
             if (streak > 365) break;
         }
 
@@ -293,7 +254,6 @@ public class StatisticsFragment extends Fragment {
             int monthCompleted, int monthPending, long focusSeconds,
             Map<Integer, Integer> weeklyData) {
 
-        // ========== 스트릭 ==========
         tvStreakCount.setText(String.valueOf(streak));
         if (streak == 0) {
             tvStreakMessage.setText("오늘 할일을 완료해보세요!");
@@ -305,25 +265,21 @@ public class StatisticsFragment extends Fragment {
             tvStreakMessage.setText("놀라워요! 습관이 되었네요!");
         }
 
-        // ========== 오늘의 현황 ==========
         tvTodayTodo.setText(todayTodoCompleted + "/" + todayTodoTotal);
-        tvTodayRoutine.setText(todayTodoCompleted + "/" + todayTodoTotal); // 현재는 할일과 동일하게 표시
+        tvTodayRoutine.setText(todayTodoCompleted + "/" + todayTodoTotal);
         tvTodayEvent.setText(ongoingEvents + "개");
 
-        // ========== 이번 주 요약 ==========
         tvWeekTodoCount.setText(weekTodoCompleted + "/" + weekTodoTotal);
         int weekTodoRate = weekTodoTotal > 0 ? (weekTodoCompleted * 100) / weekTodoTotal : 0;
         tvWeekTodoRate.setText(weekTodoRate + "%");
         progressWeekTodo.setProgress(weekTodoRate);
 
-        // 루틴은 현재 할일과 동일하게 (별도 구분 없음)
         tvWeekRoutineCount.setText(weekTodoCompleted + "/" + weekTodoTotal);
         tvWeekRoutineRate.setText(weekTodoRate + "%");
         progressWeekRoutine.setProgress(weekTodoRate);
 
         tvWeekEventCount.setText(weekEventCompleted + "개 완료");
 
-        // ========== 이번 달 달성률 ==========
         int total = monthCompleted + monthPending;
         int rate = total > 0 ? (monthCompleted * 100) / total : 0;
         tvCompletionRate.setText(rate + "%");
@@ -331,7 +287,6 @@ public class StatisticsFragment extends Fragment {
         tvTotalCompleted.setText(monthCompleted + "개");
         tvTotalPending.setText(monthPending + "개");
 
-        // ========== 집중 시간 ==========
         long hours = focusSeconds / 3600;
         long minutes = (focusSeconds % 3600) / 60;
         if (hours > 0) {
@@ -342,7 +297,6 @@ public class StatisticsFragment extends Fragment {
             tvTotalFocusTime.setText("0분");
         }
 
-        // ========== 주간 차트 ==========
         buildWeeklyChart(weeklyData);
     }
 
@@ -364,7 +318,6 @@ public class StatisticsFragment extends Fragment {
             columnParams.setMargins(dpToPx(4), 0, dpToPx(4), 0);
             dayColumn.setLayoutParams(columnParams);
 
-            // Value label
             TextView tvValue = new TextView(getContext());
             tvValue.setText(String.valueOf(value));
             tvValue.setTextSize(11);
@@ -372,7 +325,6 @@ public class StatisticsFragment extends Fragment {
             tvValue.setGravity(android.view.Gravity.CENTER);
             dayColumn.addView(tvValue);
 
-            // Bar
             View bar = new View(getContext());
             int barHeight = maxValue > 0 ? (int) (((float) value / maxValue) * dpToPx(80)) : dpToPx(4);
             if (barHeight < dpToPx(4)) barHeight = dpToPx(4);

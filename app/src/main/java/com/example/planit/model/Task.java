@@ -9,38 +9,35 @@ public class Task {
     private long id;
 
     private String title;
-    private String description; // 메모/설명
-    private String date; // YYYY-MM-DD (시작일)
-    private String endDate; // YYYY-MM-DD (종료일, 기간이 있는 일정용)
-    private String time; // HH:mm (nullable)
-    private String deadline; // YYYY-MM-DD (마감일)
+    private String description;
+    private String date;
+    private String endDate;
+    private String time;
+    private String deadline;
     private boolean isCompleted;
-    private String categoryColor; // Hex color code
-    private String category; // Category name
-    private long estimatedTime; // Minutes
-    private long actualTime; // Seconds (timer recorded)
-    private long parentId; // For subtasks (AI breakdown)
+    private String categoryColor;
+    private String category;
+    private long estimatedTime;
+    private long actualTime;
+    private long parentId;
     private long createdAt;
     private long updatedAt;
 
-    // Routine/Repeat fields
-    private boolean isRoutine; // Is this a repeating task?
-    private String repeatDays; // Comma-separated: "mon,tue,wed,thu,fri,sat,sun"
-    private String repeatStartDate; // YYYY-MM-DD
-    private String repeatEndDate; // YYYY-MM-DD (nullable = forever)
+    private boolean isRoutine;
+    private String repeatDays;
+    private String repeatStartDate;
+    private String repeatEndDate;
 
-    // Review/Feedback
-    private String review; // 완료 후 후기/메모
-    private int rating; // 만족도 (1-5, 0=미평가)
+    private String review;
+    private int rating;
 
     public Task() {
         this.createdAt = System.currentTimeMillis();
         this.updatedAt = System.currentTimeMillis();
         this.isCompleted = false;
-        this.categoryColor = "#4CAF50"; // Default green
+        this.categoryColor = "#4CAF50";
     }
 
-    // Getters and Setters
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
 
@@ -122,7 +119,6 @@ public class Task {
     public long getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(long updatedAt) { this.updatedAt = updatedAt; }
 
-    // Routine getters and setters
     public boolean isRoutine() { return isRoutine; }
     public void setRoutine(boolean routine) {
         isRoutine = routine;
@@ -147,7 +143,6 @@ public class Task {
         this.updatedAt = System.currentTimeMillis();
     }
 
-    // Review getters and setters
     public String getReview() { return review; }
     public void setReview(String review) {
         this.review = review;

@@ -41,7 +41,6 @@ public class MainActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
 
-            // Apply bottom padding to navigation bar
             BottomNavigationView navView = findViewById(R.id.bottomNav);
             if (navView != null) {
                 navView.setPadding(0, 0, 0, systemBars.bottom);
@@ -50,7 +49,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // API 키 로드
         Constants.loadApiKey(this);
 
         initViews();
@@ -70,7 +68,6 @@ public class MainActivity extends AppCompatActivity {
         statisticsFragment = new StatisticsFragment();
         myFragment = new MyFragment();
 
-        // Add all fragments but hide all except home
         getSupportFragmentManager().beginTransaction()
                 .add(R.id.fragmentContainer, myFragment, "my").hide(myFragment)
                 .add(R.id.fragmentContainer, statisticsFragment, "statistics").hide(statisticsFragment)
@@ -122,14 +119,12 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // 일반 클릭: AI 메모
         fabAiMemo.setOnClickListener(v -> {
             if (activeFragment instanceof HomeFragment) {
                 ((HomeFragment) activeFragment).showAiMemoDialog();
             }
         });
 
-        // 롱클릭: AI 메뉴 표시
         fabAiMemo.setOnLongClickListener(v -> {
             if (activeFragment instanceof HomeFragment) {
                 showAiMenu(v);

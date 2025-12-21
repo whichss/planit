@@ -52,7 +52,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     public void setTasks(List<Task> tasks) {
         items.clear();
 
-        // Group by category name (not color)
         Map<String, List<Task>> grouped = new LinkedHashMap<>();
         Map<String, String> categoryColors = new LinkedHashMap<>();
         List<Task> noCategory = new ArrayList<>();
@@ -70,7 +69,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             }
         }
 
-        // Add grouped items
         for (Map.Entry<String, List<Task>> entry : grouped.entrySet()) {
             String categoryName = entry.getKey();
             String color = categoryColors.getOrDefault(categoryName, "#607D8B");
@@ -78,7 +76,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             items.addAll(entry.getValue());
         }
 
-        // Add uncategorized tasks
         if (!noCategory.isEmpty()) {
             items.add(new CategoryHeader("기타", "#607D8B", noCategory.size()));
             items.addAll(noCategory);
@@ -121,7 +118,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         return items.size();
     }
 
-    // Header ViewHolder
     class HeaderViewHolder extends RecyclerView.ViewHolder {
         View viewCategoryColor;
         TextView tvCategoryName;
@@ -147,14 +143,12 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 drawable.setColor(ContextCompat.getColor(context, R.color.text_secondary));
             }
 
-            // 카테고리에 새 할일 추가 버튼
             btnAddToCategory.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onAddToCategory(header.name, header.color);
                 }
             });
 
-            // 카테고리 이름 클릭 시 변경
             tvCategoryName.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onCategoryClick(header.name, header.color);
@@ -163,7 +157,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
     }
 
-    // Task ViewHolder
     class TaskViewHolder extends RecyclerView.ViewHolder {
         TextView tvTaskTitle;
         TextView tvDescription;
@@ -199,7 +192,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         void bind(Task task) {
             tvTaskTitle.setText(task.getTitle());
 
-            // Description (메모)
             if (task.getDescription() != null && !task.getDescription().isEmpty()) {
                 tvDescription.setText(task.getDescription());
                 tvDescription.setVisibility(View.VISIBLE);
@@ -207,7 +199,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 tvDescription.setVisibility(View.GONE);
             }
 
-            // 기간 일정 날짜 범위 표시
             if (task.getEndDate() != null && !task.getEndDate().isEmpty()) {
                 String dateRange = formatDateRange(task.getDate(), task.getEndDate());
                 tvDateRange.setText(dateRange);
@@ -216,7 +207,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 tvDateRange.setVisibility(View.GONE);
             }
 
-            // Completed state
             if (task.isCompleted()) {
                 tvTaskTitle.setPaintFlags(tvTaskTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
                 tvTaskTitle.setTextColor(ContextCompat.getColor(context, R.color.text_disabled));
@@ -230,7 +220,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 viewCheckBackground.setBackgroundResource(R.drawable.bg_checkbox_unchecked);
                 ivCheck.setVisibility(View.GONE);
 
-                // Category color for checkbox
                 if (task.getCategoryColor() != null) {
                     try {
                         GradientDrawable drawable = (GradientDrawable) viewCheckBackground.getBackground();
@@ -239,7 +228,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 }
             }
 
-            // Time
             boolean hasTime = task.getTime() != null && !task.getTime().isEmpty();
             if (hasTime) {
                 layoutTaskMeta.setVisibility(View.VISIBLE);
@@ -252,7 +240,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             tvTaskCategory.setVisibility(View.GONE);
             dividerMeta.setVisibility(View.GONE);
 
-            // 기록된 시간 표시
             if (task.getActualTime() > 0) {
                 layoutTaskMeta.setVisibility(View.VISIBLE);
                 tvRecordedTime.setVisibility(View.VISIBLE);
@@ -261,7 +248,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 tvRecordedTime.setVisibility(View.GONE);
             }
 
-            // D-day display
             if (task.getDeadline() != null && !task.getDeadline().isEmpty() && !task.isCompleted()) {
                 int dday = calculateDday(task.getDeadline());
                 tvDday.setVisibility(View.VISIBLE);
@@ -287,7 +273,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 tvDday.setVisibility(View.GONE);
             }
 
-            // Click listeners
             viewCheckBackground.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onTaskChecked(task, !task.isCompleted());
@@ -345,9 +330,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             return 0;
         }
 
-        /**
-         * 기록된 시간을 읽기 쉬운 형식으로 변환 (초 단위 입력)
-         */
         private String formatRecordedTime(long seconds) {
             long hours = seconds / 3600;
             long minutes = (seconds % 3600) / 60;
@@ -364,9 +346,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             }
         }
 
-        /**
-         * 기간 일정의 날짜 범위를 포맷팅
-         */
         private String formatDateRange(String startDate, String endDate) {
             try {
                 SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -385,7 +364,6 @@ public class CategoryTaskAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
     }
 
-    // Category Header Model
     static class CategoryHeader {
         String name;
         String color;

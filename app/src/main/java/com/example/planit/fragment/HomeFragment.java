@@ -96,17 +96,13 @@ public class HomeFragment extends Fragment {
     private Calendar currentCalendar;
     private String selectedDate;
     private String todayDate;
-    private boolean isMonthView = false; // Default to week view
-    private boolean isTimelineView = false; // List view vs timeline view
-    private boolean isTaskListExpanded = true; // 할일 목록 펼침/접힘 상태
+    private boolean isMonthView = false;
+    private boolean isTimelineView = false;
+    private boolean isTaskListExpanded = true;
 
     private String selectedColor = "#00C851";
     private String selectedTime = null;
-
-    // AI API 중복 호출 방지 플래그
     private boolean isAiCallInProgress = false;
-
-    // 일기 이미지 관련
     private ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher;
     private ImageView currentDiaryImagePreview;
     private Uri selectedImageUri;
@@ -115,19 +111,16 @@ public class HomeFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 이미지 선택 런처 초기화
         pickMediaLauncher = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(),
             uri -> {
                 if (uri != null) {
                     selectedImageUri = uri;
-                    // 영구 권한 부여 시도
                     try {
                         requireContext().getContentResolver().takePersistableUriPermission(
                             uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
                         );
                     } catch (SecurityException e) {
-                        // 일부 기기에서 지원하지 않을 수 있음
                     }
                     if (currentDiaryImagePreview != null) {
                         currentDiaryImagePreview.setImageURI(uri);
@@ -192,7 +185,6 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupCalendar() {
-        // Month Calendar
         calendarAdapter = new CalendarAdapter();
         calendarAdapter.setTodayDate(todayDate);
         calendarAdapter.setSelectedDate(selectedDate);
@@ -209,7 +201,6 @@ public class HomeFragment extends Fragment {
         rvCalendar.setLayoutManager(new GridLayoutManager(getContext(), 7));
         rvCalendar.setAdapter(calendarAdapter);
 
-        // Week Calendar
         weekCalendarAdapter = new CalendarAdapter();
         weekCalendarAdapter.setTodayDate(todayDate);
         weekCalendarAdapter.setSelectedDate(selectedDate);
@@ -271,7 +262,6 @@ public class HomeFragment extends Fragment {
         rvTasks.setLayoutManager(new LinearLayoutManager(getContext()));
         rvTasks.setAdapter(taskAdapter);
 
-        // Timeline adapter setup
         timelineAdapter = new TimelineAdapter();
         timelineAdapter.setOnTaskClickListener(new TimelineAdapter.OnTaskClickListener() {
             @Override
@@ -331,7 +321,6 @@ public class HomeFragment extends Fragment {
                 updateViewToggle();
                 updateCalendar();
 
-                // 주간 모드에서는 항상 할일 목록 펼침
                 if (!isTaskListExpanded) {
                     expandTaskListImmediate();
                 }
@@ -341,10 +330,8 @@ public class HomeFragment extends Fragment {
         btnDiary.setOnClickListener(v -> showDiaryDialog());
         btnAiSummary.setOnClickListener(v -> showAiSummaryDialog());
 
-        // 할일 목록 접기/펼치기
         layoutTaskHeader.setOnClickListener(v -> toggleTaskList());
 
-        // List/Timeline view toggle
         btnListView.setOnClickListener(v -> {
             if (isTimelineView) {
                 isTimelineView = false;
@@ -845,7 +832,6 @@ public class HomeFragment extends Fragment {
         } else {
             layoutEmpty.setVisibility(View.GONE);
 
-            // Show appropriate view based on mode
             if (isTimelineView) {
                 rvTasks.setVisibility(View.GONE);
                 rvTimeline.setVisibility(View.VISIBLE);
@@ -938,9 +924,7 @@ public class HomeFragment extends Fragment {
         tvEventStartDate.setText(formatDateDisplay(selectedDate));
         tvRoutineStartDate.setText(formatDateDisplay(selectedDate));
 
-        // ========== 탭 전환 로직 ==========
         View.OnClickListener tabClickListener = v -> {
-            // 모든 탭 초기화
             tabTodo.setBackgroundResource(0);
             tabTodo.setTextColor(getResources().getColor(R.color.text_secondary, null));
             tabTodo.setTypeface(null, android.graphics.Typeface.NORMAL);
@@ -955,7 +939,6 @@ public class HomeFragment extends Fragment {
             layoutEventOptions.setVisibility(View.GONE);
             layoutRoutineOptions.setVisibility(View.GONE);
 
-            // 선택된 탭 활성화
             TextView selectedTab = (TextView) v;
             selectedTab.setBackgroundResource(R.drawable.bg_toggle_selected);
             selectedTab.setTextColor(getResources().getColor(R.color.white, null));
@@ -977,7 +960,6 @@ public class HomeFragment extends Fragment {
         tabEvent.setOnClickListener(tabClickListener);
         tabRoutine.setOnClickListener(tabClickListener);
 
-        // ========== 할일 탭 이벤트 ==========
         tvTodoDate.setOnClickListener(v -> showDatePickerForTextView(tvTodoDate, todoDate));
         tvTime.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
@@ -988,7 +970,6 @@ public class HomeFragment extends Fragment {
         });
         tvDeadline.setOnClickListener(v -> showDatePickerForTextView(tvDeadline, todoDeadline));
 
-        // ========== 일정 탭 이벤트 ==========
         tvEventStartDate.setOnClickListener(v -> showDatePickerForTextView(tvEventStartDate, eventStartDate));
         tvEventEndDate.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
@@ -1012,7 +993,6 @@ public class HomeFragment extends Fragment {
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
         });
 
-        // ========== 루틴 탭 이벤트 ==========
         tvRoutineTime.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
             new TimePickerDialog(getContext(), (view, hourOfDay, minute) -> {
@@ -1049,7 +1029,6 @@ public class HomeFragment extends Fragment {
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
         });
 
-        // ========== 공통: 카테고리 & 색상 ==========
         tvCategory.setOnClickListener(v -> {
             showCategoryPicker(tvCategory, selectedCategoryName, colorGreen, colorBlue, colorPurple, colorOrange, colorPink, colorCyan);
         });
@@ -1082,7 +1061,6 @@ public class HomeFragment extends Fragment {
 
         dialogView.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
 
-        // ========== 저장 로직 ==========
         dialogView.findViewById(R.id.btnSave).setOnClickListener(v -> {
             String title = etTaskTitle.getText().toString().trim();
             String description = etDescription.getText().toString().trim();

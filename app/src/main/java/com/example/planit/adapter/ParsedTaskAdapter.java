@@ -27,7 +27,6 @@ public class ParsedTaskAdapter extends RecyclerView.Adapter<ParsedTaskAdapter.Vi
     public void setTasks(List<SmartTask> tasks) {
         this.tasks = tasks;
         selectedPositions.clear();
-        // Select all by default
         for (int i = 0; i < tasks.size(); i++) {
             selectedPositions.add(i);
         }
@@ -58,14 +57,12 @@ public class ParsedTaskAdapter extends RecyclerView.Adapter<ParsedTaskAdapter.Vi
 
         holder.tvTitle.setText(task.getTitle());
 
-        // 날짜 표시 (기간이 있으면 시작~종료 형식으로)
         if (task.getEndDate() != null && !task.getEndDate().isEmpty()) {
             holder.tvDate.setText(task.getDate() + " ~ " + task.getEndDate());
         } else {
             holder.tvDate.setText(task.getDate());
         }
 
-        // 메모/설명 표시
         if (task.getDescription() != null && !task.getDescription().isEmpty()) {
             holder.tvDescription.setVisibility(View.VISIBLE);
             holder.tvDescription.setText(task.getDescription());
@@ -80,12 +77,10 @@ public class ParsedTaskAdapter extends RecyclerView.Adapter<ParsedTaskAdapter.Vi
             holder.tvTime.setVisibility(View.GONE);
         }
 
-        // 카테고리 표시
         if (task.getCategory() != null && !task.getCategory().isEmpty()) {
             holder.tvCategory.setVisibility(View.VISIBLE);
             holder.tvCategory.setText(task.getCategory());
 
-            // 카테고리별 색상 적용
             String color = getCategoryColor(task.getCategory());
             GradientDrawable bg = (GradientDrawable) holder.tvCategory.getBackground();
             bg.setColor(Color.parseColor(color));
@@ -112,9 +107,6 @@ public class ParsedTaskAdapter extends RecyclerView.Adapter<ParsedTaskAdapter.Vi
         return tasks.size();
     }
 
-    /**
-     * 카테고리 이름에 따른 기본 색상 반환
-     */
     private String getCategoryColor(String categoryName) {
         switch (categoryName) {
             case "회사":
