@@ -377,10 +377,8 @@ public class HomeFragment extends Fragment {
         final int animDuration = 300;
 
         if (isTaskListExpanded) {
-            // 펼치기 - 할일 목록 표시, 캘린더 원래 크기로
             ivExpandCollapse.animate().rotation(0).setDuration(animDuration).start();
 
-            // 설정 버튼들 보이기
             layoutViewModeToggle.setVisibility(View.VISIBLE);
             layoutViewModeToggle.setAlpha(0f);
             layoutViewModeToggle.animate().alpha(1f).setDuration(animDuration).start();
@@ -388,13 +386,10 @@ public class HomeFragment extends Fragment {
             btnDiary.setAlpha(0f);
             btnDiary.animate().alpha(1f).setDuration(animDuration).start();
 
-            // 할일 목록 보이게
             layoutTaskContainer.setVisibility(View.VISIBLE);
 
-            // 현재 아이템 높이 저장 (월간 모드일 때)
             final int currentItemHeight = isMonthView ? calendarAdapter.getExpandedItemHeight() : 0;
 
-            // 월간 모드일 때 rvCalendar를 WRAP_CONTENT로 설정하고 아이템 높이 0으로 측정
             if (isMonthView) {
                 calendarAdapter.setExpandedItemHeight(0);
                 LinearLayout.LayoutParams rvParams = (LinearLayout.LayoutParams) rvCalendar.getLayoutParams();
@@ -402,7 +397,6 @@ public class HomeFragment extends Fragment {
                 rvCalendar.setLayoutParams(rvParams);
             }
 
-            // 목표 높이 측정 (캘린더 WRAP_CONTENT일 때)
             layoutCalendarContainer.measure(
                 View.MeasureSpec.makeMeasureSpec(layoutCalendarContainer.getWidth(), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -410,36 +404,30 @@ public class HomeFragment extends Fragment {
             final int targetCalendarHeight = layoutCalendarContainer.getMeasuredHeight();
             final int currentCalendarHeight = layoutCalendarContainer.getHeight();
 
-            // 아이템 높이 다시 복원 (애니메이션용)
             if (isMonthView && currentItemHeight > 0) {
                 calendarAdapter.setExpandedItemHeight(currentItemHeight);
             }
 
-            // TaskContainer의 목표 높이 (weight=1일 때의 높이)
             View parent = (View) layoutCalendarContainer.getParent();
             int parentHeight = parent.getHeight();
             int headerHeight = layoutCalendarContainer.getTop();
             float density = getResources().getDisplayMetrics().density;
             int dividerHeight = (int) (1 * density);
             int taskHeaderHeight = layoutTaskHeader.getHeight();
-            // fragmentContainer에 이미 marginBottom 적용됨
             final int targetTaskContainerHeight = parentHeight - headerHeight - targetCalendarHeight - dividerHeight - taskHeaderHeight;
 
-            // 동시에 캘린더 축소 + 할일목록 확장 애니메이션
             ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
             animator.setDuration(animDuration);
             animator.setInterpolator(new DecelerateInterpolator());
             animator.addUpdateListener(animation -> {
                 float fraction = (float) animation.getAnimatedValue();
 
-                // 캘린더 높이 축소
                 int calHeight = (int) (currentCalendarHeight + (targetCalendarHeight - currentCalendarHeight) * fraction);
                 LinearLayout.LayoutParams calParams = (LinearLayout.LayoutParams) layoutCalendarContainer.getLayoutParams();
                 calParams.height = calHeight;
                 calParams.weight = 0;
                 layoutCalendarContainer.setLayoutParams(calParams);
 
-                // 월간 모드일 때 아이템 높이도 축소
                 if (isMonthView && currentItemHeight > 0) {
                     int itemCount = calendarAdapter.getItemCount();
                     int rowCount = (int) Math.ceil(itemCount / 7.0);
@@ -449,20 +437,17 @@ public class HomeFragment extends Fragment {
                     calendarAdapter.setExpandedItemHeight(itemHeight);
                 }
 
-                // 할일 목록 높이 확장
                 int taskHeight = (int) (targetTaskContainerHeight * fraction);
                 LinearLayout.LayoutParams taskParams = (LinearLayout.LayoutParams) layoutTaskContainer.getLayoutParams();
                 taskParams.height = taskHeight;
                 taskParams.weight = 0;
                 layoutTaskContainer.setLayoutParams(taskParams);
 
-                // 알파값
                 layoutTaskContainer.setAlpha(fraction);
             });
             animator.addListener(new android.animation.AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(android.animation.Animator animation) {
-                    // 애니메이션 완료 후 원래 레이아웃으로 복원
                     LinearLayout.LayoutParams calParams = (LinearLayout.LayoutParams) layoutCalendarContainer.getLayoutParams();
                     calParams.height = LinearLayout.LayoutParams.WRAP_CONTENT;
                     calParams.weight = 0;
@@ -475,7 +460,6 @@ public class HomeFragment extends Fragment {
 
                     layoutTaskContainer.setAlpha(1f);
 
-                    // 월간 모드일 때 아이템 높이 원래대로
                     if (isMonthView) {
                         calendarAdapter.setExpandedItemHeight(0);
                         LinearLayout.LayoutParams rvParams = (LinearLayout.LayoutParams) rvCalendar.getLayoutParams();
@@ -487,10 +471,8 @@ public class HomeFragment extends Fragment {
             animator.start();
 
         } else {
-            // 접기 - 캘린더 확장, 할일 목록 숨기기 (월간 모드에서만 확장)
             ivExpandCollapse.animate().rotation(-90).setDuration(animDuration).start();
 
-            // 설정 버튼들 숨기기
             layoutViewModeToggle.animate().alpha(0f).setDuration(animDuration / 2).withEndAction(() -> {
                 layoutViewModeToggle.setVisibility(View.GONE);
             }).start();
@@ -498,18 +480,15 @@ public class HomeFragment extends Fragment {
                 btnDiary.setVisibility(View.GONE);
             }).start();
 
-            // 주간 모드일 경우 월간 모드로 전환
             if (!isMonthView) {
                 isMonthView = true;
                 updateViewToggle();
                 updateCalendar();
             }
 
-            // 월간 모드: 달력 확장 애니메이션
             final int currentCalendarHeight = layoutCalendarContainer.getHeight();
             final int currentTaskContainerHeight = layoutTaskContainer.getHeight();
 
-            // 최대 달력 높이 계산 (fragmentContainer에 이미 marginBottom 적용됨)
             float density = getResources().getDisplayMetrics().density;
             View parent = (View) layoutCalendarContainer.getParent();
             int availableHeight = parent.getHeight();
@@ -518,57 +497,47 @@ public class HomeFragment extends Fragment {
             int taskHeaderHeight = layoutTaskHeader.getHeight();
             int maxCalendarHeight = availableHeight - headerHeight - dividerHeight - taskHeaderHeight;
 
-            // 목표 높이는 최대값을 초과하지 않도록
             final int targetCalendarHeight = Math.min(currentCalendarHeight + currentTaskContainerHeight, maxCalendarHeight);
 
-            // 달력 아이템 높이 계산 (행 수로 나눔)
             int itemCount = calendarAdapter.getItemCount();
             int rowCount = (int) Math.ceil(itemCount / 7.0); // 7열 그리드
             int paddingVertical = (int) (8 * density); // paddingBottom 8dp
             final int expandedItemHeight = (targetCalendarHeight - paddingVertical) / rowCount;
 
-            // rvCalendar를 MATCH_PARENT로 설정
             LinearLayout.LayoutParams rvParams = (LinearLayout.LayoutParams) rvCalendar.getLayoutParams();
             rvParams.height = LinearLayout.LayoutParams.MATCH_PARENT;
             rvCalendar.setLayoutParams(rvParams);
 
-            // TaskContainer의 weight를 제거하고 고정 높이로 변경
             LinearLayout.LayoutParams taskParams = (LinearLayout.LayoutParams) layoutTaskContainer.getLayoutParams();
             taskParams.height = currentTaskContainerHeight;
             taskParams.weight = 0;
             layoutTaskContainer.setLayoutParams(taskParams);
 
-            // 현재 아이템 높이 저장
             final int currentItemHeight = calendarAdapter.getExpandedItemHeight() > 0
                 ? calendarAdapter.getExpandedItemHeight()
                 : (currentCalendarHeight - paddingVertical) / rowCount;
 
-            // 동시에 캘린더 확장 + 할일목록 축소 애니메이션
             ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
             animator.setDuration(animDuration);
             animator.setInterpolator(new DecelerateInterpolator());
             animator.addUpdateListener(animation -> {
                 float fraction = (float) animation.getAnimatedValue();
 
-                // 캘린더 높이 확장
                 int calHeight = (int) (currentCalendarHeight + (targetCalendarHeight - currentCalendarHeight) * fraction);
                 LinearLayout.LayoutParams calParams = (LinearLayout.LayoutParams) layoutCalendarContainer.getLayoutParams();
                 calParams.height = calHeight;
                 calParams.weight = 0;
                 layoutCalendarContainer.setLayoutParams(calParams);
 
-                // 달력 아이템 높이 확장
                 int itemHeight = (int) (currentItemHeight + (expandedItemHeight - currentItemHeight) * fraction);
                 calendarAdapter.setExpandedItemHeight(itemHeight);
 
-                // 할일 목록 높이 축소
                 int taskHeight = (int) (currentTaskContainerHeight * (1 - fraction));
                 LinearLayout.LayoutParams tParams = (LinearLayout.LayoutParams) layoutTaskContainer.getLayoutParams();
                 tParams.height = Math.max(taskHeight, 0);
                 tParams.weight = 0;
                 layoutTaskContainer.setLayoutParams(tParams);
 
-                // 알파값
                 layoutTaskContainer.setAlpha(1 - fraction);
             });
             animator.addListener(new android.animation.AnimatorListenerAdapter() {
@@ -576,7 +545,6 @@ public class HomeFragment extends Fragment {
                 public void onAnimationEnd(android.animation.Animator animation) {
                     layoutTaskContainer.setVisibility(View.GONE);
                     layoutTaskContainer.setAlpha(1f);
-                    // 최종 아이템 높이 설정
                     calendarAdapter.setExpandedItemHeight(expandedItemHeight);
                 }
             });
@@ -584,32 +552,26 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    // 애니메이션 없이 즉시 할일 목록 펼치기 (주간 모드 전환용)
     private void expandTaskListImmediate() {
         isTaskListExpanded = true;
         ivExpandCollapse.setRotation(0);
 
-        // 설정 버튼들 보이기
         layoutViewModeToggle.setVisibility(View.VISIBLE);
         layoutViewModeToggle.setAlpha(1f);
         btnDiary.setVisibility(View.VISIBLE);
         btnDiary.setAlpha(1f);
 
-        // 달력 아이템 높이 원래대로
         calendarAdapter.setExpandedItemHeight(0);
 
-        // 캘린더 컨테이너 원래 크기로
         LinearLayout.LayoutParams calParams = (LinearLayout.LayoutParams) layoutCalendarContainer.getLayoutParams();
         calParams.height = LinearLayout.LayoutParams.WRAP_CONTENT;
         calParams.weight = 0;
         layoutCalendarContainer.setLayoutParams(calParams);
 
-        // rvCalendar WRAP_CONTENT로
         LinearLayout.LayoutParams rvParams = (LinearLayout.LayoutParams) rvCalendar.getLayoutParams();
         rvParams.height = LinearLayout.LayoutParams.WRAP_CONTENT;
         rvCalendar.setLayoutParams(rvParams);
 
-        // 할일 목록 표시
         layoutTaskContainer.setVisibility(View.VISIBLE);
         layoutTaskContainer.setAlpha(1f);
         LinearLayout.LayoutParams taskParams = (LinearLayout.LayoutParams) layoutTaskContainer.getLayoutParams();
@@ -718,13 +680,9 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        // 다중일 이벤트 로드
         loadMultiDayEvents(yearMonth);
     }
 
-    /**
-     * 다중일 이벤트 로드 및 캘린더에 표시
-     */
     private void loadMultiDayEvents(String yearMonth) {
         Executors.newSingleThreadExecutor().execute(() -> {
             List<Task> multiDayTasks = taskDao.getMultiDayEventsInMonth(yearMonth);
@@ -770,11 +728,9 @@ public class HomeFragment extends Fragment {
     private void loadTasksForDate(String date) {
         taskRepository.getTasksByDate(date).observe(getViewLifecycleOwner(), tasks -> {
             if (tasks != null) {
-                // 기간 일정도 함께 로드
                 Executors.newSingleThreadExecutor().execute(() -> {
                     List<Task> multiDayTasks = taskDao.getMultiDayTasksForDate(date);
 
-                    // 중복 제거하며 합치기
                     List<Task> allTasks = new ArrayList<>(tasks);
                     for (Task multiDayTask : multiDayTasks) {
                         boolean isDuplicate = false;
@@ -800,7 +756,6 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateTaskList(List<Task> tasks) {
-        // 스크롤 위치 저장
         int scrollPosition = 0;
         int scrollOffset = 0;
         if (rvTasks.getLayoutManager() instanceof LinearLayoutManager) {
@@ -815,7 +770,6 @@ public class HomeFragment extends Fragment {
         taskAdapter.setTasks(tasks);
         timelineAdapter.setTasks(tasks);
 
-        // 스크롤 위치 복원
         if (scrollPosition > 0 && rvTasks.getLayoutManager() instanceof LinearLayoutManager) {
             final int pos = scrollPosition;
             final int offset = scrollOffset;
@@ -848,7 +802,6 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    // Routine state
     private boolean isRoutineTask = false;
     private Set<String> selectedDays = new HashSet<>();
     private String repeatStartDate = null;
@@ -860,31 +813,25 @@ public class HomeFragment extends Fragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_task, null);
 
-        // Common elements
         EditText etTaskTitle = dialogView.findViewById(R.id.etTaskTitle);
         EditText etDescription = dialogView.findViewById(R.id.etDescription);
         TextView tvCategory = dialogView.findViewById(R.id.tvCategory);
 
-        // Tab buttons
         TextView tabTodo = dialogView.findViewById(R.id.tabTodo);
         TextView tabEvent = dialogView.findViewById(R.id.tabEvent);
         TextView tabRoutine = dialogView.findViewById(R.id.tabRoutine);
 
-        // Tab content layouts
         LinearLayout layoutTodoOptions = dialogView.findViewById(R.id.layoutTodoOptions);
         LinearLayout layoutEventOptions = dialogView.findViewById(R.id.layoutEventOptions);
         LinearLayout layoutRoutineOptions = dialogView.findViewById(R.id.layoutRoutineOptions);
 
-        // 할일 탭 elements
         TextView tvTodoDate = dialogView.findViewById(R.id.tvTodoDate);
         TextView tvTime = dialogView.findViewById(R.id.tvTime);
         TextView tvDeadline = dialogView.findViewById(R.id.tvDeadline);
 
-        // 일정 탭 elements
         TextView tvEventStartDate = dialogView.findViewById(R.id.tvEventStartDate);
         TextView tvEventEndDate = dialogView.findViewById(R.id.tvEventEndDate);
 
-        // 루틴 탭 elements
         TextView tvRoutineTime = dialogView.findViewById(R.id.tvRoutineTime);
         TextView tvRoutineStartDate = dialogView.findViewById(R.id.tvRoutineStartDate);
         TextView tvRoutineEndDate = dialogView.findViewById(R.id.tvRoutineEndDate);
@@ -896,7 +843,6 @@ public class HomeFragment extends Fragment {
         TextView dayFri = dialogView.findViewById(R.id.dayFri);
         TextView daySat = dialogView.findViewById(R.id.daySat);
 
-        // Color elements
         View colorGreen = dialogView.findViewById(R.id.colorGreen);
         View colorBlue = dialogView.findViewById(R.id.colorBlue);
         View colorPurple = dialogView.findViewById(R.id.colorPurple);
@@ -904,7 +850,6 @@ public class HomeFragment extends Fragment {
         View colorPink = dialogView.findViewById(R.id.colorPink);
         View colorCyan = dialogView.findViewById(R.id.colorCyan);
 
-        // State variables
         final int[] currentTab = {0}; // 0: 할일, 1: 일정, 2: 루틴
         selectedColor = "#00C851";
         selectedTime = null;
@@ -919,7 +864,6 @@ public class HomeFragment extends Fragment {
         final String[] routineTime = {null};
         final String[] selectedCategoryName = {null};
 
-        // 초기값 표시
         tvTodoDate.setText(formatDateDisplay(selectedDate));
         tvEventStartDate.setText(formatDateDisplay(selectedDate));
         tvRoutineStartDate.setText(formatDateDisplay(selectedDate));
