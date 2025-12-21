@@ -1014,7 +1014,6 @@ public class HomeFragment extends Fragment {
             }
 
             if (currentTab[0] == 0) {
-                // 할일 저장
                 Task task = new Task();
                 task.setTitle(title);
                 task.setDescription(description.isEmpty() ? null : description);
@@ -1034,7 +1033,6 @@ public class HomeFragment extends Fragment {
                 Toast.makeText(getContext(), "할일이 추가되었습니다", Toast.LENGTH_SHORT).show();
 
             } else if (currentTab[0] == 1) {
-                // 일정 저장
                 if (eventEndDate[0] == null) {
                     Toast.makeText(getContext(), "종료일을 선택해주세요", Toast.LENGTH_SHORT).show();
                     return;
@@ -1052,7 +1050,6 @@ public class HomeFragment extends Fragment {
                 Toast.makeText(getContext(), "일정이 추가되었습니다", Toast.LENGTH_SHORT).show();
 
             } else if (currentTab[0] == 2) {
-                // 루틴 저장
                 if (selectedDays.isEmpty()) {
                     Toast.makeText(getContext(), "반복할 요일을 선택해주세요", Toast.LENGTH_SHORT).show();
                     return;
@@ -2081,7 +2078,6 @@ public class HomeFragment extends Fragment {
         TextView[] moodViews = {moodGreat, moodGood, moodNeutral, moodBad, moodTerrible};
         String[] moodCodes = {"great", "good", "neutral", "bad", "terrible"};
 
-        // 날짜 표시
         try {
             SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             SimpleDateFormat outputFormat = new SimpleDateFormat("yyyy년 M월 d일 EEEE", Locale.KOREAN);
@@ -2093,7 +2089,6 @@ public class HomeFragment extends Fragment {
             tvDate.setText(selectedDate);
         }
 
-        // 기분 선택 리스너
         for (int i = 0; i < moodViews.length; i++) {
             final int index = i;
             moodViews[i].setOnClickListener(v -> {
@@ -2373,7 +2368,6 @@ public class HomeFragment extends Fragment {
         TextView tvError = dialogView.findViewById(R.id.tvError);
         View btnClose = dialogView.findViewById(R.id.btnClose);
 
-        // 날짜 표시
         try {
             SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             SimpleDateFormat outputFormat = new SimpleDateFormat("yyyy년 M월 d일 EEEE", Locale.KOREAN);

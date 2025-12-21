@@ -42,7 +42,6 @@ public interface DiaryDao {
     @Query("SELECT COUNT(*) FROM diaries WHERE mood = :mood")
     int getMoodCount(String mood);
 
-    // 모든 일기 삭제
     @Query("DELETE FROM diaries")
     void deleteAllDiaries();
 }

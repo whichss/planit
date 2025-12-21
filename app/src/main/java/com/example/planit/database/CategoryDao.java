@@ -41,7 +41,6 @@ public interface CategoryDao {
     @Query("DELETE FROM categories WHERE id = :id")
     void deleteById(int id);
 
-    // 모든 카테고리 삭제
     @Query("DELETE FROM categories")
     void deleteAllCategories();
 }
