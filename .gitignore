@@ -57,6 +57,10 @@ captures/
 # Keystore files
 *.jks
 *.keystore
+keystore/
+
+# Keystore properties (contains passwords)
+keystore.properties
 
 # External native build folder
 .externalNativeBuild/
